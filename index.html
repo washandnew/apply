@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>식판생각 자동이체 신청</title>
-<meta name="description" content="원 번호 4자리를 입력하고 휴대폰으로 자동이체 신청과 계좌 변경을 하세요.">
+<meta name="description" content="원 번호 4자리를 입력하고 휴대폰으로 자동이체 신청·계좌 변경·해지를 하세요.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="식판생각 자동이체 신청·계좌 변경">
+<meta property="og:title" content="식판생각 자동이체 신청·변경·해지">
 <meta property="og:description" content="원 번호 4자리를 입력하고 휴대폰으로 간편하게 신청하세요.">
 <meta property="og:image" content="https://apply.sikpanthink.com/og_apply.png">
 <meta property="og:url" content="https://apply.sikpanthink.com/">
@@ -40,10 +40,17 @@
   .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .hint { font-size:14px; color:var(--muted); margin-top:8px; }
   .warn { font-size:14px; color:var(--red); margin-top:8px; }
-  .kind { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .kind label { margin:0; height:54px; display:flex; align-items:center; justify-content:center; gap:8px; border:1px solid #b9c6d2; border-radius:8px; font-size:16px; cursor:pointer; }
+  .kind { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+  .kind label { margin:0; height:54px; display:flex; align-items:center; justify-content:center; gap:6px; padding:0 4px; white-space:nowrap; border:1px solid #b9c6d2; border-radius:8px; font-size:16px; cursor:pointer; }
   .kind label:has(input:checked) { border-color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue); background:var(--tint); color:var(--blue-d); font-weight:700; }
-  .kind input { width:18px; height:18px; margin:0; }
+  .kind input { width:18px; height:18px; margin:0; flex:none; }
+  input[type=date] { -webkit-appearance:none; appearance:none; }
+  .sumlist { margin:0; padding:4px 16px; background:var(--tint); border-radius:10px; }
+  .sumlist div { display:flex; justify-content:space-between; gap:16px; padding:9px 0; border-top:1px solid var(--line); }
+  .sumlist div:first-child { border-top:0; }
+  .sumlist dt { color:var(--body); flex:none; }
+  .sumlist dd { margin:0; font-weight:700; text-align:right; }
+  #cPreview img { display:block; max-width:60%; max-height:80px; margin:6px 0 0 auto; }
   .privacy { margin:22px 0 0; padding:14px 16px; background:var(--tint); border-radius:8px; font-size:14px; color:var(--body); }
   .terms { font-size:15px; color:var(--body); padding-left:19px; margin:0; }
   .terms li { margin:0 0 9px; }
@@ -107,8 +114,9 @@
       <div class="kind" role="radiogroup" aria-label="신청 종류">
         <label><input type="radio" name="kind" value="new" checked>처음 신청</label>
         <label><input type="radio" name="kind" value="change">계좌 변경</label>
+        <label><input type="radio" name="kind" value="cancel">해지</label>
       </div>
-      <div class="hint" id="kindHint">이미 이용 중이면 ‘계좌 변경’을 골라 주세요.</div>
+      <div class="hint" id="kindHint">이미 이용 중이면 ‘계좌 변경’, 퇴소·졸업으로 그만두면 ‘해지’를 골라 주세요.</div>
     </div>
 
     <div class="card">
@@ -118,12 +126,26 @@
       <input id="clsEtc" placeholder="반 이름을 적어 주세요" aria-label="반 이름" hidden>
       <label for="kid">아이 이름</label>
       <input id="kid" autocomplete="off">
+      <div id="sibBox">
       <label for="sibCls">원에 함께 다니는 형제·자매 <small>(있을 때만)</small></label>
       <div class="row2">
         <input id="sibCls" placeholder="형제 반">
         <input id="sibName" placeholder="형제 이름" aria-label="형제 이름">
       </div>
       <div class="hint">형제가 함께 다니면 추가 아이 1명에게 10% 할인돼요. 아이마다 신청서를 따로 작성해 주세요.</div>
+      </div>
+      <div id="cancelBox" hidden>
+        <label for="lastDay">마지막 등원일 <small>(퇴소·졸업 날짜)</small></label>
+        <input id="lastDay" type="date">
+        <label for="reason">해지 사유</label>
+        <select id="reason">
+          <option value="">사유를 골라 주세요</option>
+          <option>퇴소</option><option>졸업</option><option>다른 원으로 옮김</option><option>오래 쉼(휴원)</option><option>기타</option>
+        </select>
+        <label for="memo">남기실 말 <small>(있을 때만)</small></label>
+        <input id="memo" maxlength="200" placeholder="예: 형제는 계속 이용해요">
+        <div class="hint">형제·자매가 함께 다니면 해지할 아이마다 따로 신청해 주세요.</div>
+      </div>
     </div>
 
     <div class="card">
@@ -139,6 +161,8 @@
       <input id="phone" type="tel" inputmode="numeric" placeholder="숫자만 입력해 주세요" autocomplete="tel" maxlength="13">
       <label for="holder">예금주 이름</label>
       <input id="holder">
+      <div class="hint" id="holderHint" hidden>자동이체가 나가는 계좌의 예금주예요. 모르면 비워 두셔도 돼요.</div>
+      <div id="payBox">
       <label for="birth">예금주 생년월일 <small>(6자리)</small></label>
       <input id="birth" inputmode="numeric" maxlength="6" placeholder="예: 900512">
       <label for="bank">은행</label>
@@ -147,10 +171,21 @@
       <label for="acct">계좌번호</label>
       <input id="acct" inputmode="numeric" placeholder="숫자만 적어도 돼요">
       <div class="warn">휴대폰 번호로 된 평생계좌와 모임통장은 등록할 수 없어요.</div>
-      <p class="privacy">적어 주신 정보는 자동이체 요금 수납과 문의 처리에 사용하고, 자동이체 등록을 위해 나이스페이먼츠와 금융기관에 제공돼요.</p>
+      </div>
+      <p class="privacy" id="privacy">적어 주신 정보는 자동이체 요금 수납과 문의 처리에 사용하고, 자동이체 등록을 위해 나이스페이먼츠와 금융기관에 제공돼요.</p>
     </div>
 
-    <div class="card">
+    <div class="card" id="cancelAgree" hidden>
+      <h2>해지 안내</h2>
+      <ul class="terms">
+        <li>접수되면 담당자가 확인한 뒤 자동이체를 해지해 드려요.</li>
+        <li>출금일(매월 5일)이 가까우면 그달 출금 전에 처리되지 못할 수 있어요. 이 경우 따로 연락드려요.</li>
+        <li>문의는 카카오톡 채널 ‘식판생각’으로 남겨 주세요.</li>
+      </ul>
+      <label class="check" style="margin-top:14px"><input type="checkbox" id="ag3"><span>[필수] 해지 처리를 위해 적은 정보를 이용하는 데 동의해요.</span></label>
+    </div>
+
+    <div class="card" id="termsCard">
       <h2>이용 안내와 동의</h2>
       <ul class="terms">
         <li>깨끗이 세척·살균한 식판과 수저를 매일 한 번 기관으로 배송하고, 그때 다 쓴 식판을 함께 수거해요.</li>
@@ -171,7 +206,7 @@
       <h2>신청인(학부모) 서명</h2>
       <div class="pad-wrap"><canvas class="pad" id="pad1"></canvas><div class="pad-hint" id="hint1">여기에 손가락으로 서명해 주세요</div></div>
       <div class="pad-tools"><button type="button" class="ghost" data-clear="1">지우기</button></div>
-      <label class="check"><input type="checkbox" id="same" checked><span>신청인과 예금주가 같은 사람이에요</span></label>
+      <label class="check" id="sameRow"><input type="checkbox" id="same" checked><span>신청인과 예금주가 같은 사람이에요</span></label>
       <div id="pad2box" hidden>
         <label>예금주 서명</label>
         <div class="pad-wrap"><canvas class="pad" id="pad2"></canvas><div class="pad-hint" id="hint2">예금주가 서명해 주세요</div></div>
@@ -189,7 +224,7 @@
     <div class="card">
       <h2>이대로 제출할까요?</h2>
       <div id="preview"></div>
-      <p class="hint">위와 같이 금융거래정보의 제공, 개인정보 수집·이용·제3자 제공에 동의하며, 자동이체 서비스 약관을 확인하고 자동이체 이용을 신청합니다.</p>
+      <p class="hint" id="confirmText">위와 같이 금융거래정보의 제공, 개인정보 수집·이용·제3자 제공에 동의하며, 자동이체 서비스 약관을 확인하고 자동이체 이용을 신청합니다.</p>
     </div>
     <div class="act">
       <p class="err" id="err2" role="alert"></p>
@@ -291,13 +326,23 @@ function fill(data) {
   pad1.size();
 }
 $('cls').onchange = () => { $('clsEtc').hidden = $('cls').value !== '__etc'; };
-const isChange = () => document.querySelector('input[name="kind"]:checked').value === 'change';
-document.querySelectorAll('input[name="kind"]').forEach(r => r.onchange = () => {
-  const c = isChange();
+const kindOf = () => document.querySelector('input[name="kind"]:checked').value;
+const isChange = () => kindOf() === 'change';
+const isCancel = () => kindOf() === 'cancel';
+function setKind() {
+  const c = isChange(), x = isCancel();
   $('oldBox').hidden = !c;
-  $('acctTitle').textContent = c ? '새 출금 계좌' : '출금 계좌';
-  document.querySelector('header h1').textContent = c ? '출금 계좌 변경' : '자동이체 신청';
-});
+  $('acctTitle').textContent = x ? '신청인 정보' : c ? '새 출금 계좌' : '출금 계좌';
+  document.querySelector('header h1').textContent = x ? '자동이체 해지' : c ? '출금 계좌 변경' : '자동이체 신청';
+  ['sibBox', 'payBox', 'termsCard'].forEach(id => $(id).hidden = x);
+  ['cancelBox', 'cancelAgree', 'holderHint'].forEach(id => $(id).hidden = !x);
+  $('privacy').textContent = x ? '적어 주신 정보는 자동이체 해지와 문의 처리에만 사용해요.'
+    : '적어 주신 정보는 자동이체 요금 수납과 문의 처리에 사용하고, 자동이체 등록을 위해 나이스페이먼츠와 금융기관에 제공돼요.';
+  $('sameRow').hidden = x; $('pad2box').hidden = x || $('same').checked;
+  $('go').textContent = x ? '해지 신청 확인하기' : '신청서 확인하기';
+}
+document.querySelectorAll('input[name="kind"]').forEach(r => r.onchange = setKind);
+if (/^(cancel|해지)$/.test(params.get('type') || '')) { document.querySelector('input[name="kind"][value="cancel"]').checked = true; setKind(); }
 $('bank').onchange = () => { $('bankEtc').hidden = $('bank').value !== '기타'; };
 
 function showBad(msg) { $('loading').hidden = true; $('bad').hidden = false; $('bad').textContent = msg; }
@@ -356,6 +401,31 @@ function values() {
     계좌: $('acct').value.trim(),
     기존예금주: isChange() ? $('oldHolder').value.trim() : ''
   };
+}
+function cancelValues() {
+  return {
+    반: ($('cls').value === '__etc' ? $('clsEtc').value : $('cls').value).trim(),
+    아이: $('kid').value.trim(), 신청인: $('parent').value.trim(), 연락처: $('phone').value.trim(),
+    예금주: $('holder').value.trim(), 퇴소일: $('lastDay').value, 사유: $('reason').value, 메모: $('memo').value.trim()
+  };
+}
+function checkCancel(v) {
+  if (!v.반) return '반을 골라 주세요.';
+  if (!v.아이) return '아이 이름을 적어 주세요.';
+  if (!v.퇴소일) return '마지막 등원일을 골라 주세요.';
+  if (!v.사유) return '해지 사유를 골라 주세요.';
+  if (!v.신청인) return '신청인(학부모) 이름을 적어 주세요.';
+  if (digits(v.연락처).length < 10) return '연락처를 확인해 주세요.';
+  if (!$('ag3').checked) return '필수 동의에 체크해 주세요.';
+  if (pad1.isEmpty()) return '신청인 서명을 해 주세요.';
+  return '';
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function signPng() { // 서명만 잘라 흰 바탕 PNG로
+  const t = pad1.trimmed(); if (!t) return '';
+  const c = document.createElement('canvas'), m = 16; c.width = t.width + m * 2; c.height = t.height + m * 2;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(t, m, m);
+  return c.toDataURL('image/png');
 }
 function check(v) {
   if (!v.반) return '반을 골라 주세요.';
@@ -426,7 +496,7 @@ async function render(v) {
 
 let image = null, rid = '', ridKey = '';
 function newRid(v) { // 같은 내용이면 같은 번호를 계속 씀
-  const key = JSON.stringify([isChange(), v]);
+  const key = JSON.stringify([kindOf(), v]);
   if (rid && key === ridKey) return;
   ridKey = key; rid = 'r' + Array.from(crypto.getRandomValues(new Uint8Array(10)), x => x.toString(16).padStart(2, '0')).join('');
 }
@@ -449,6 +519,24 @@ function postApply(body) {
 }
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
+  if (isCancel()) {
+    const v = cancelValues(), msg = checkCancel(v);
+    $('err').textContent = msg; if (msg) return;
+    image = signPng(); newRid(v);
+    const d = v.퇴소일.split('-');
+    const rows = [['기관', info.org], ['반', v.반], ['아이', v.아이], ['마지막 등원일', d[0] + '년 ' + Number(d[1]) + '월 ' + Number(d[2]) + '일'], ['사유', v.사유]]
+      .concat(v.메모 ? [['남기실 말', v.메모]] : [], [['신청인', v.신청인], ['연락처', v.연락처]], v.예금주 ? [['예금주', v.예금주]] : []);
+    $('preview').innerHTML = '<dl class="sumlist">' + rows.map(r => '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') +
+      '<div><dt>서명</dt><dd id="cPreview"><img alt="서명" src="' + image + '"></dd></div></dl>';
+    $('confirm').querySelector('h2').textContent = '이대로 해지를 신청할까요?';
+    $('confirmText').textContent = '위 아이의 식판생각 자동이체 해지를 신청합니다.';
+    $('send').textContent = '해지 신청하기';
+    $('f').hidden = true; $('confirm').hidden = false; window.scrollTo(0, 0);
+    return;
+  }
+  $('confirm').querySelector('h2').textContent = '이대로 제출할까요?';
+  $('confirmText').textContent = '위와 같이 금융거래정보의 제공, 개인정보 수집·이용·제3자 제공에 동의하며, 자동이체 서비스 약관을 확인하고 자동이체 이용을 신청합니다.';
+  $('send').textContent = '제출하기';
   const v = values(), msg = check(v);
   $('err').textContent = msg; if (msg) return;
   $('go').disabled = true; $('go').textContent = '신청서 만드는 중…';
@@ -464,12 +552,19 @@ $('send').onclick = async () => {
   if (TEST) { $('err2').textContent = '시험 모드라 제출하지 않았어요.'; return; }
   $('send').disabled = true; $('send').textContent = '제출하는 중…'; $('err2').textContent = '';
   try {
+    if (isCancel()) {
+      await postApply(JSON.stringify({ kind: 'cancel', rid, code, fields: cancelValues(), agree: $('ag3').checked, sign: image }));
+      $('done').querySelector('h2').textContent = '해지 신청이 접수됐어요';
+      $('done').querySelector('p').textContent = '확인한 뒤 자동이체를 해지해 드려요. 문의는 카카오톡 채널 ‘식판생각’으로 남겨 주세요.';
+      $('confirm').hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
+      return;
+    }
     await postApply(JSON.stringify({ kind: 'apply', rid, type: isChange() ? 'change' : 'new', code, fields: values(), agree1: $('ag1').checked, agree2: $('ag2').checked, image }));
     if (isChange()) $('done').querySelector('h2').textContent = '계좌 변경 신청이 접수됐어요';
     $('confirm').hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
   } catch (err) {
     $('err2').textContent = '제출하지 못했어요. ' + (err.message || '인터넷 연결을 확인하고 다시 눌러 주세요.');
-    $('send').disabled = false; $('send').textContent = '제출하기';
+    $('send').disabled = false; $('send').textContent = isCancel() ? '해지 신청하기' : '제출하기';
   }
 };
 </script>
